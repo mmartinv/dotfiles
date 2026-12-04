@@ -1,7 +1,7 @@
 {{- $keepassxc_has_entry := printf "%s/.chezmoitemplates/keepassxc-has-entry" .chezmoi.sourceDir -}}
 {{- $hasDownloads := eq (output $keepassxc_has_entry "Red Hat/Downloads" "URL" | trim) "true" -}}
 {{ if $hasDownloads -}}
-# Red Hat internal repositories
+# Red Hat RCM Tools repository
 export REDHAT_DOWNLOAD_HOST={{ keepassxcAttribute "Red Hat/Downloads" "URL" }}
 
 {{ if eq .chezmoi.os "linux" -}}

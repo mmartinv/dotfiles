@@ -1,0 +1,6 @@
+# Install redhat-internal-linfo3 only when the internal csb-fedora COPR is enabled.
+! command -v dnf &>/dev/null ||
+! command -v sudo &>/dev/null ||
+! dnf copr list 2>/dev/null | grep -qi 'csb-fedora' ||
+rpm -q redhat-internal-linfo3 &>/dev/null ||
+sudo dnf install -y redhat-internal-linfo3

@@ -1,7 +1,7 @@
 {{- $keepassxc_has_entry := printf "%s/.chezmoitemplates/keepassxc-has-entry" .chezmoi.sourceDir -}}
 {{- $hasCopr := eq (output $keepassxc_has_entry "Red Hat/Copr" "URL" | trim) "true" -}}
 {{ if $hasCopr -}}
-# Red Hat internal coprs
+# Red Hat internal COPR repositories
 export REDHAT_COPR_HOST={{ keepassxcAttribute "Red Hat/Copr" "URL" }}
 
 {{ if eq .chezmoi.os "linux" -}}

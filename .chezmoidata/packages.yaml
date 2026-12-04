@@ -105,7 +105,6 @@ packages:
         - podman-compose
         - qemu-img
         - qemu-kvm
-        - redhat-internal-linfo3
         - starship
         - tmux
         - virt-install

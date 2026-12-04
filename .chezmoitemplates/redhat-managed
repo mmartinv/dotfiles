@@ -1,0 +1,30 @@
+{{- /*
+Prints "true" if this host is managed by Red Hat IT, otherwise "false".
+
+Use it from any source-state template with:
+
+    {{- $isRedHatManaged := eq (includeTemplate "redhat-managed" . | trim) "true" -}}
+
+Detection:
+  macOS  Red Hat IT installs the com.redhat.mdm_validation payload through MDM.
+  Linux  The host is enrolled in the IPA.REDHAT.COM IdM realm, either through
+         the ipa_redhat_com Kerberos drop-in or an IPA client configuration.
+
+This is intentionally stricter than "runs RHEL/Fedora": a personal Linux host
+that merely runs Fedora is not managed by Red Hat IT.
+
+To test: chezmoi execute-template '{{ includeTemplate "redhat-managed" . }}'
+*/ -}}
+{{- $managed := false -}}
+{{- if eq .chezmoi.os "darwin" -}}
+{{-   $managed = or
+        (stat "/Library/Managed Preferences/com.redhat.mdm_validation.plist")
+        (stat "/Library/Managed Preferences/_unknown/com.redhat.mdm_validation.plist") -}}
+{{- else if eq .chezmoi.os "linux" -}}
+{{-   $managed = or
+        (stat "/etc/krb5.conf.d/ipa_redhat_com")
+        (and
+          (stat "/etc/ipa/default.conf")
+          (eq (output "sh" "-c" "grep -Eiq '^[[:space:]]*realm[[:space:]]*=[[:space:]]*IPA[.]REDHAT[.]COM' /etc/ipa/default.conf && echo true || echo false" | trim) "true")) -}}
+{{- end -}}
+{{- if $managed -}}true{{- else -}}false{{- end -}}

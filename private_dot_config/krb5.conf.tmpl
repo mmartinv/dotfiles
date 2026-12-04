@@ -1,13 +1,10 @@
 {{- $keepassxc_has_entry := printf "%s/.chezmoitemplates/keepassxc-has-entry" .chezmoi.sourceDir -}}
 {{- $hasRedHatKerberos := eq (output $keepassxc_has_entry "Red Hat/Kerberos" "KERBEROS_REALM" "KERBEROS_DOMAIN" | trim) "true" -}}
 {{- $hasPersonalKerberos := eq (output $keepassxc_has_entry "Personal/Kerberos" "KERBEROS_REALM" "KERBEROS_DOMAIN" | trim) "true" -}}
-{{- /* A system is considered managed by Red Hat IT when macOS is enrolled in MDM (the managed preferences directory is present or profiles reports the enrollment) or Linux ships its Kerberos configuration for IPA.REDHAT.COM. */ -}}
-{{- $isManagedSystem := stat "/etc/krb5.conf.d/ipa_redhat_com" -}}
-{{- if eq .chezmoi.os "darwin" }}{{- $isManagedSystem = or
-      (stat "/Library/Managed Preferences")
-      (eq (output "sh" "-c" "profiles status -type enrollment 2>/dev/null | grep -q 'Enrolled in MDM: Yes' && echo true || echo false" | trim) "true") }}{{- end -}}
+{{- /* Use the shared detector so "managed by Red Hat IT" has one definition. */ -}}
+{{- $isRedHatManaged := eq (includeTemplate "redhat-managed" . | trim) "true" -}}
 {{- $defaultKerberosIdentity := "Personal" -}}
-{{- if and $hasRedHatKerberos (or (not $hasPersonalKerberos) $isManagedSystem) }}{{- $defaultKerberosIdentity = "Red Hat" }}{{- end -}}
+{{- if and $hasRedHatKerberos (or (not $hasPersonalKerberos) $isRedHatManaged) }}{{- $defaultKerberosIdentity = "Red Hat" }}{{- end -}}
 {{ if or $hasRedHatKerberos $hasPersonalKerberos -}}
 # This file should normally be installed by your distribution into a
 # directory that is included from the Kerberos configuration file (/etc/krb5.conf)

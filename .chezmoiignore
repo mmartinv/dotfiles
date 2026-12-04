@@ -10,6 +10,8 @@ README.md
 {{- if ne .chezmoi.os "darwin" }}
 Library
 {{- end }}
+{{- /* Red Hat-only files are applied only on hosts managed by Red Hat IT. */ -}}
+{{- $isRedHatManaged := eq (includeTemplate "redhat-managed" . | trim) "true" -}}
 {{- $keepassxc_has_entry := printf "%s/.chezmoitemplates/keepassxc-has-entry" .chezmoi.sourceDir -}}
 {{- $hasRedHatKinit := eq (output $keepassxc_has_entry "Red Hat/Kerberos" "KERBEROS_USER" "KERBEROS_DOMAIN" "KERBEROS_REALM" | trim) "true" -}}
 {{- $hasPersonalKinit := eq (output $keepassxc_has_entry "Personal/Kerberos" "KERBEROS_USER" "KERBEROS_DOMAIN" "KERBEROS_REALM" | trim) "true" -}}
@@ -31,7 +33,7 @@ Library
 {{- $hasRedHatSSH := eq (output $keepassxc_has_entry "Red Hat/SSH" "SSH_ID_RSA" "SSH_ID_RSA_PUB" | trim) "true" -}}
 {{- $hasRedHatGPG := eq (output $keepassxc_has_entry "Red Hat/GPG" "PGP_PRIVATE_KEY" "PGP_PUBLIC_KEY" | trim) "true" -}}
 {{- $hasRedHatEMail := eq (output $keepassxc_has_entry "Red Hat/EMail" "UserName" | trim) "true" -}}
-{{- if not $hasRedHatKinit }}
+{{- if or (not $isRedHatManaged) (not $hasRedHatKinit) }}
 .env.d/redhat-kinit
 {{- end }}
 {{- if not $hasPersonalKinit }}
@@ -46,32 +48,35 @@ Library
 {{- if not $hasGitLab }}
 .env.d/gitlab
 {{- end }}
-{{- if not $hasRedHatGitLab }}
+{{- if or (not $isRedHatManaged) (not $hasRedHatGitLab) }}
 .env.d/redhat-gitlab
 {{- end }}
-{{- if not $hasEnmaas }}
+{{- if or (not $isRedHatManaged) (not $hasEnmaas) }}
 .codex
 .config/opencode
 .claude/settings.json
 .env.d/redhat-enmaas
 {{- end }}
-{{- if not $hasGoogle }}
+{{- if or (not $isRedHatManaged) (not $hasGoogle) }}
 .env.d/redhat-google
 {{- end }}
-{{- if not $hasJira }}
+{{- if or (not $isRedHatManaged) (not $hasJira) }}
 .env.d/redhat-jira
 {{- end }}
-{{- if not $hasQuay }}
+{{- if or (not $isRedHatManaged) (not $hasQuay) }}
 .env.d/redhat-quay
 {{- end }}
-{{- if not $hasAnthropic }}
+{{- if or (not $isRedHatManaged) (not $hasAnthropic) }}
 .env.d/redhat-anthropic
 {{- end }}
-{{- if not $hasDownloads }}
-.env.d/redhat-internal-repos
+{{- if or (not $isRedHatManaged) (not $hasDownloads) }}
+.env.d/redhat-rcmtools
 {{- end }}
-{{- if not $hasCopr }}
-.env.d/redhat-internal-copr
+{{- if or (not $isRedHatManaged) (ne .chezmoi.os "linux") }}
+.env.d/redhat-csb
+{{- end }}
+{{- if or (not $isRedHatManaged) (not $hasCopr) }}
+.env.d/redhat-rhcopr
 {{- end }}
 {{- if not $hasPersonalSSH }}
 .env.d/ssh
@@ -79,9 +84,9 @@ Library
 {{- if not (and $hasPersonalGPG $hasPersonalEMail) }}
 .env.d/gpg
 {{- end }}
-{{- if not $hasRedHatSSH }}
+{{- if or (not $isRedHatManaged) (not $hasRedHatSSH) }}
 .env.d/redhat-ssh
 {{- end }}
-{{- if not (and $hasRedHatGPG $hasRedHatEMail) }}
+{{- if or (not $isRedHatManaged) (not (and $hasRedHatGPG $hasRedHatEMail)) }}
 .env.d/redhat-gpg
 {{- end }}
