@@ -3,6 +3,7 @@ packages:
     upgrade: false
     taps:
       - nohajc/anylinuxfs
+      - stablyai/orca
     brews:
       - chezmoi
       - coreutils
@@ -39,6 +40,7 @@ packages:
       - iterm2
       - keepassxc
       - zoom
+      - orca
   linux:
     fedora:
       repos:
