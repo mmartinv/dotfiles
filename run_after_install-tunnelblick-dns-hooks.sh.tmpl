@@ -1,0 +1,43 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+#
+# Installed by chezmoi. Copies the Tunnelblick per-domain resolver hooks into
+# the user configuration so Tunnelblick re-shadows them as root-owned 0700
+# scripts the next time it connects.
+#
+set -u
+
+src_dir="$HOME/.local/share/tunnelblick-dns"
+configs_dir="$HOME/Library/Application Support/Tunnelblick/Configurations"
+config_name="${TUNNELBLICK_CONFIG_NAME:-Home}"
+resources="$configs_dir/$config_name.tblk/Contents/Resources"
+
+# Nothing to do if this machine has no such Tunnelblick configuration.
+if [ ! -d "$resources" ]; then
+    exit 0
+fi
+
+installed=0
+for script in up-suffix.sh down-suffix.sh; do
+    src="$src_dir/$script"
+    dst="$resources/$script"
+    [ -f "$src" ] || continue
+
+    if [ -f "$dst" ] \
+        && cmp -s "$src" "$dst" \
+        && [ "$(stat -f '%Lp' "$dst" 2>/dev/null)" = "700" ]; then
+        continue
+    fi
+
+    if install -m 700 "$src" "$dst"; then
+        installed=$((installed + 1))
+    else
+        echo "tunnelblick-dns: WARNING: could not install $script into $resources" >&2
+    fi
+done
+
+if [ "$installed" -gt 0 ]; then
+    echo "tunnelblick-dns: installed $installed hook(s) into $resources"
+    echo "tunnelblick-dns: reconnect the VPN to activate them"
+fi
+{{- end -}}
